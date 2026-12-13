@@ -7,7 +7,7 @@
 <p align="center">
   <strong>Your Claude models, right inside VS Code Copilot Chat.</strong><br>
   Sonnet, Haiku and Opus via your Claude login — with live 5h / 7d usage in every reply.<br>
-  <sub>Sponsored by <a href="https://nuti.co"><strong>nuti.co</strong></a></sub>
+  Sponsored by <a href="https://nuti.co"><strong>nuti.co</strong></a>
 </p>
 
 <p align="center">
