@@ -1,87 +1,141 @@
-# Claude Code for Copilot Chat
+<p align="center">
+  <img src="icon.png" width="96" alt="Claude Code for Copilot Chat icon">
+</p>
 
-Use your Claude Code models (`claude-agent` via OpenCode, i.e. your Claude.ai
-login) inside VS Code Copilot Chat — no Python proxy, no
-`chatLanguageModels.json` entries needed.
+<h1 align="center">Claude Code for Copilot Chat</h1>
 
-## Install (direct VSIX)
+<p align="center">
+  <strong>Your Claude models, right inside VS Code Copilot Chat.</strong><br>
+  Sonnet, Haiku and Opus via your Claude login — with live 5h / 7d usage in every reply.
+</p>
 
-No Marketplace needed — install the packaged extension straight from GitHub:
+<p align="center">
+  <a href="https://github.com/markosiilak/claude-code-copilot/releases"><img src="https://img.shields.io/badge/VSIX-0.1.0-orange" alt="Version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/VS%20Code-%5E1.125.0-007ACC" alt="VS Code ^1.125.0">
+  <img src="https://img.shields.io/badge/macOS%20%7C%20Linux%20%7C%20Windows-supported-lightgrey" alt="Platforms">
+</p>
 
-1. Download the VSIX: [claude-code-copilot-0.1.0.vsix](https://github.com/markosiilak/claude-code-copilot/blob/main/claude-code-copilot-0.1.0.vsix)
-   (on the file page click **Download** / the download icon, or use the raw URL:
-   `https://raw.githubusercontent.com/markosiilak/claude-code-copilot/main/claude-code-copilot-0.1.0.vsix`)
-2. Install it — either:
-   - **VS Code UI:** Extensions view → `...` menu → **Install from VSIX...** → pick the downloaded file, or
-   - **Terminal:**
-     ```bash
-     code --install-extension claude-code-copilot-0.1.0.vsix --force
-     ```
-3. Run `Developer: Reload Window` from the Command Palette.
-4. On first use the extension prompts for your **OpenCode Go API key** (`oc_sk_…`) — paste it once; it is stored in VS Code Secret Storage.
-5. Open Copilot Chat, open the model picker, and select a **Claude Code** model
-   (e.g. “Claude Sonnet 5 (Claude Code)”).
+---
 
-> Tip: `curl -L -o claude-code-copilot-0.1.0.vsix https://raw.githubusercontent.com/markosiilak/claude-code-copilot/main/claude-code-copilot-0.1.0.vsix`
-> downloads the VSIX in one command.
+## ✨ What you get
 
-## How it works
+| | |
+|---|---|
+| 🤖 **Claude in the picker** | Sonnet 5, Haiku 5.5 and Opus 5 appear as native Copilot Chat models |
+| 🔑 **Your Claude login** | Runs through OpenCode `claude-agent` — your Claude.ai subscription, no extra API billing |
+| 🛠️ **Full tool calling** | Agent mode works: file edits, shell commands, questions — with salvage for truncated replies |
+| 📊 **Usage footer** | Every text reply ends with your remaining 5-hour and 7-day quota, in local time |
+| 🚫 **No proxy needed** | No Python sidecar, no `chatLanguageModels.json` hacking — just the extension |
 
 ```
-Copilot Chat ──► this extension (vendor: claudecode)
-                     │
-                     ├─► opencode api POST /api/experimental/generate/text
-                     │     (providerID: claude-agent, your Claude login)
-                     │
-                     └─► Anthropic OAuth usage (Keychain token)
-                           → 5h / 7d footer on text replies
+You ask in Copilot Chat
+        │
+        ▼
+  Claude Code extension ──► OpenCode (claude-agent, your Claude login)
+        │
+        └─► Anthropic usage ──► "5h: 24% used (resets 14.12 03:00) · 7d: 15% used …"
 ```
 
-Tool calling uses a JSON instruction envelope (same trick as the former
-local proxy): the model replies with
-`{"tool_calls":[{"name":"...","arguments":{...}}]}` which the extension
-translates to `LanguageModelToolCallPart`. Truncated replies are salvaged
-(complete calls are kept).
+---
 
-## Requirements
+## 🚀 Quick start
 
-- VS Code ^1.125.0
-- **OpenCode Go API key** (`oc_sk_…`) — required before use. On first activation the extension prompts for it and stores it in VS Code Secret Storage. You can also run `Claude Code: Set OpenCode Go API Key` anytime.
-- `opencode` CLI (auto-detected: `~/.opencode/bin/opencode`, `/opt/homebrew/bin/opencode`, … or set `claudeCodeCopilot.opencodePath`)
-- OpenCode signed in with Claude (`opencode auth list` shows `Claude Agent`)
-- macOS Keychain entry `Claude Code-credentials` (created by Claude Code CLI login)
+### 1. Install the extension
 
-## Models
-
-Default: Sonnet 5, Haiku 5.5, Opus 5 (all via `claude-agent`).
-Configure via `claudeCodeCopilot.models` setting, e.g. add
-`{ "id": "claude-sonnet-5", "name": "Sonnet 5", "providerID": "claude-agent" }`.
-
-## Settings
-
-- `claudeCodeCopilot.opencodePath` — absolute path to opencode binary (optional)
-- `claudeCodeCopilot.showUsageFooter` — append 5h/7d usage to text replies (default true)
-- `claudeCodeCopilot.models` — model list exposed in the picker
-
-## Commands
-
-- `Claude Code: Set OpenCode Go API Key` — prompt + save key to Secret Storage
-- `Claude Code: Clear OpenCode Go API Key` — remove stored key
-- `Claude Code: Show Usage` — popup with current 5h/7d usage
-- `Claude Code: Refresh Models` — re-resolve the model list (prompts for key if missing)
-
-## Develop
+**Option A — download the VSIX (fastest):**
 
 ```bash
-npm install
-npm run compile
-npm run package   # produces .vsix
-```
-
-Install locally:
-
-```bash
+curl -L -o claude-code-copilot-0.1.0.vsix \
+  https://raw.githubusercontent.com/markosiilak/claude-code-copilot/main/claude-code-copilot-0.1.0.vsix
 code --install-extension claude-code-copilot-0.1.0.vsix --force
 ```
 
-Then reload the window and pick a `Claude Code` model in Copilot Chat.
+Or in the VS Code UI: **Extensions → `...` → Install from VSIX...** and pick the file from
+[GitHub](https://github.com/markosiilak/claude-code-copilot/blob/main/claude-code-copilot-0.1.0.vsix).
+
+### 2. Reload and add your key
+
+Run `Developer: Reload Window`. On first use you'll be prompted for your
+**OpenCode Go API key** (`oc_sk_…`) — paste it once. It's stored securely in
+VS Code Secret Storage and never leaves your machine except to OpenCode.
+
+> No key yet? Get one at [opencode.ai](https://opencode.ai) (OpenCode Go).
+
+### 3. Pick a Claude model
+
+Open Copilot Chat → model picker → choose **Claude Sonnet 5 (Claude Code)**
+(or Haiku / Opus). That's it — start chatting.
+
+---
+
+## ✅ Requirements
+
+- **VS Code** `^1.125.0`
+- **OpenCode Go API key** (`oc_sk_…`) — asked on first run, stored in Secret Storage
+- **OpenCode CLI** — auto-detected (`~/.opencode/bin/opencode`, `/opt/homebrew/bin/opencode`, …)
+  or set `claudeCodeCopilot.opencodePath`
+- **Claude login in OpenCode** — `opencode auth list` should show `Claude Agent`
+- **Claude Code CLI login** (for the usage footer) — macOS Keychain entry `Claude Code-credentials`
+
+---
+
+## 🎛️ Settings
+
+| Setting | Default | Description |
+|---|---|---|
+| `claudeCodeCopilot.models` | Sonnet / Haiku / Opus | Models shown in the picker (`id`, `name`, `providerID`) |
+| `claudeCodeCopilot.opencodePath` | *(auto-detect)* | Absolute path to the `opencode` binary |
+| `claudeCodeCopilot.showUsageFooter` | `true` | Append the 5h/7d usage line to text replies |
+
+Example — add a specific Sonnet build:
+
+```jsonc
+"claudeCodeCopilot.models": [
+  { "id": "claude-sonnet-5", "name": "Sonnet 5", "providerID": "claude-agent" }
+]
+```
+
+## ⌨️ Commands
+
+| Command | What it does |
+|---|---|
+| `Claude Code: Set OpenCode Go API Key` | Prompt for and save your key |
+| `Claude Code: Clear OpenCode Go API Key` | Remove the stored key |
+| `Claude Code: Show Usage` | Popup with current 5h / 7d usage |
+| `Claude Code: Refresh Models` | Re-resolve the model list |
+
+---
+
+## 🔧 How it works
+
+The extension registers a VS Code language-model provider (`claudecode`) and
+forwards each chat request to your local OpenCode server:
+
+```
+opencode api POST /api/experimental/generate/text
+  { "prompt": "…", "model": { "id": "sonnet", "providerID": "claude-agent" } }
+```
+
+Tool calling uses a JSON instruction envelope — the model replies with
+`{"tool_calls":[{"name":"…","arguments":{…}}]}` which the extension turns into
+real `LanguageModelToolCallPart`s. If a reply is truncated mid-JSON, complete
+calls are salvaged automatically.
+
+The usage footer reads Anthropic's OAuth usage endpoint with the token from
+your macOS Keychain (the same one Claude Code CLI uses), cached for 60 seconds.
+
+---
+
+## 🛠️ Develop
+
+```bash
+npm install
+npm run compile   # TypeScript → out/
+npm run package   # build .vsix
+code --install-extension claude-code-copilot-0.1.0.vsix --force
+```
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).
