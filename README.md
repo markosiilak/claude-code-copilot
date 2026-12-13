@@ -136,6 +136,10 @@ npm run package   # build .vsix
 code --install-extension claude-code-copilot-0.1.0.vsix --force
 ```
 
+## ❤️ Sponsored by
+
+This project is sponsored by **[nuti.co](https://nuti.co)** — thank you for supporting open-source tooling for VS Code.
+
 ## 📄 License
 
 MIT — see [LICENSE](LICENSE).
