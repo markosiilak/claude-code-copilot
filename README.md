@@ -6,6 +6,7 @@
 
 <p align="center">
   <strong>Your Claude models, right inside VS Code Copilot Chat.</strong><br>
+  Sonnet, Haiku and Opus via your Claude login — with live 5h / 7d usage in every reply.
 </p>
 
 <p align="center">
@@ -139,7 +140,6 @@ code --install-extension claude-code-copilot-0.1.0.vsix --force
 
 This project is sponsored by **[nuti.co](https://nuti.co)** — thank you for supporting open-source tooling for VS Code.
 
-Sonnet, Haiku and Opus via your Claude login — with live 5h / 7d usage in every reply.
 
 ## 📄 License
 
