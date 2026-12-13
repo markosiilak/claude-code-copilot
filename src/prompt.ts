@@ -31,12 +31,34 @@ export interface ToolCallLike {
 	arguments: unknown;
 }
 
+const MAX_HISTORY_CHARS = 60_000;
+const MAX_TOOL_RESULT_CHARS = 4_000;
+
+function truncateText(text: string, limit: number): string {
+	return text.length <= limit ? text : `${text.slice(0, limit)}\n[...truncated ${text.length - limit} chars]`;
+}
+
 export function buildPrompt(
 	messages: readonly vscode.LanguageModelChatRequestMessage[],
 	tools: readonly vscode.LanguageModelChatTool[] | undefined
 ): string {
+	const rest = [...messages];
+	// Drop oldest turns until within budget (keep at least the last 4 messages).
+	const sizeOf = (ms: readonly vscode.LanguageModelChatRequestMessage[]): number =>
+		ms.reduce((sum: number, m) => {
+			let inner = 0;
+			for (const p of m.content) {
+				if (p instanceof vscode.LanguageModelTextPart) {
+					inner += p.value.length;
+				}
+			}
+			return sum + inner;
+		}, 0);
+	while (rest.length > 4 && sizeOf(rest) > MAX_HISTORY_CHARS) {
+		rest.shift();
+	}
 	const lines: string[] = [];
-	for (const m of messages) {
+	for (const m of rest) {
 		const role = m.role === vscode.LanguageModelChatMessageRole.Assistant ? 'Assistant' : 'User';
 		const textParts: string[] = [];
 		const toolCalls: ToolCallLike[] = [];
@@ -50,7 +72,7 @@ export function buildPrompt(
 				const inner = part.content
 					.map((c) => (c instanceof vscode.LanguageModelTextPart ? c.value : JSON.stringify(c)))
 					.join('\n');
-				toolResults.push(`Tool result (${part.callId}): ${inner}`);
+				toolResults.push(`Tool result (${part.callId}): ${truncateText(inner, MAX_TOOL_RESULT_CHARS)}`);
 			} else if (typeof part === 'string') {
 				textParts.push(part);
 			} else if (part && typeof part === 'object') {
