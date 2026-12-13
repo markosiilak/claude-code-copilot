@@ -4,6 +4,27 @@ Use your Claude Code models (`claude-agent` via OpenCode, i.e. your Claude.ai
 login) inside VS Code Copilot Chat — no Python proxy, no
 `chatLanguageModels.json` entries needed.
 
+## Install (direct VSIX)
+
+No Marketplace needed — install the packaged extension straight from GitHub:
+
+1. Download the VSIX: [claude-code-copilot-0.1.0.vsix](https://github.com/markosiilak/claude-code-copilot/blob/main/claude-code-copilot-0.1.0.vsix)
+   (on the file page click **Download** / the download icon, or use the raw URL:
+   `https://raw.githubusercontent.com/markosiilak/claude-code-copilot/main/claude-code-copilot-0.1.0.vsix`)
+2. Install it — either:
+   - **VS Code UI:** Extensions view → `...` menu → **Install from VSIX...** → pick the downloaded file, or
+   - **Terminal:**
+     ```bash
+     code --install-extension claude-code-copilot-0.1.0.vsix --force
+     ```
+3. Run `Developer: Reload Window` from the Command Palette.
+4. On first use the extension prompts for your **OpenCode Go API key** (`oc_sk_…`) — paste it once; it is stored in VS Code Secret Storage.
+5. Open Copilot Chat, open the model picker, and select a **Claude Code** model
+   (e.g. “Claude Sonnet 5 (Claude Code)”).
+
+> Tip: `curl -L -o claude-code-copilot-0.1.0.vsix https://raw.githubusercontent.com/markosiilak/claude-code-copilot/main/claude-code-copilot-0.1.0.vsix`
+> downloads the VSIX in one command.
+
 ## How it works
 
 ```
