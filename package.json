@@ -20,7 +20,7 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "package": "npx --yes @vscode/vsce package --allow-missing-repository"
+    "package": "npx --yes @vscode/vsce package"
   },
   "contributes": {
     "languageModelChatProviders": [
@@ -132,5 +132,27 @@
     "@types/node": "^20.0.0",
     "@types/vscode": "^1.125.0",
     "typescript": "^5.0.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/markosiilak/claude-code-copilot.git"
+  },
+  "homepage": "https://github.com/markosiilak/claude-code-copilot#readme",
+  "bugs": {
+    "url": "https://github.com/markosiilak/claude-code-copilot/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "claude",
+    "copilot",
+    "opencode",
+    "ai",
+    "chat",
+    "language-model"
+  ],
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "icon": "icon.png"
 }
