@@ -6,7 +6,8 @@
 
 <p align="center">
   <strong>Your Claude models, right inside VS Code Copilot Chat.</strong><br>
-  Sonnet, Haiku and Opus via your Claude login — with live 5h / 7d usage in every reply.
+  Sonnet, Haiku and Opus via your Claude login — with live 5h / 7d usage in every reply.<br>
+  <sub>Sponsored by <a href="https://nuti.co"><strong>nuti.co</strong></a></sub>
 </p>
 
 <p align="center">
@@ -135,11 +136,6 @@ npm run compile   # TypeScript → out/
 npm run package   # build .vsix
 code --install-extension claude-code-copilot-0.1.0.vsix --force
 ```
-
-## ❤️ Sponsored by
-
-This project is sponsored by **[nuti.co](https://nuti.co)** — thank you for supporting open-source tooling for VS Code.
-
 
 ## 📄 License
 
