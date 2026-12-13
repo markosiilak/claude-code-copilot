@@ -31,8 +31,15 @@ export interface ToolCallLike {
 	arguments: unknown;
 }
 
-const MAX_HISTORY_CHARS = 60_000;
-const MAX_TOOL_RESULT_CHARS = 4_000;
+function historyLimits(): { history: number; toolResult: number } {
+	const cfg = vscode.workspace.getConfiguration('claudeCodeCopilot');
+	const history = cfg.get<number>('maxHistoryChars', 30_000);
+	const toolResult = cfg.get<number>('maxToolResultChars', 2_000);
+	return {
+		history: Number.isFinite(history) && history > 0 ? history : 30_000,
+		toolResult: Number.isFinite(toolResult) && toolResult > 0 ? toolResult : 2_000,
+	};
+}
 
 function truncateText(text: string, limit: number): string {
 	return text.length <= limit ? text : `${text.slice(0, limit)}\n[...truncated ${text.length - limit} chars]`;
@@ -54,7 +61,7 @@ export function buildPrompt(
 			}
 			return sum + inner;
 		}, 0);
-	while (rest.length > 4 && sizeOf(rest) > MAX_HISTORY_CHARS) {
+	while (rest.length > 4 && sizeOf(rest) > historyLimits().history) {
 		rest.shift();
 	}
 	const lines: string[] = [];
@@ -72,7 +79,7 @@ export function buildPrompt(
 				const inner = part.content
 					.map((c) => (c instanceof vscode.LanguageModelTextPart ? c.value : JSON.stringify(c)))
 					.join('\n');
-				toolResults.push(`Tool result (${part.callId}): ${truncateText(inner, MAX_TOOL_RESULT_CHARS)}`);
+				toolResults.push(`Tool result (${part.callId}): ${truncateText(inner, historyLimits().toolResult)}`);
 			} else if (typeof part === 'string') {
 				textParts.push(part);
 			} else if (part && typeof part === 'object') {
