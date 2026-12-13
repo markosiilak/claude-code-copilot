@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { configuredModels, generateText, listClaudeAgentModels, ModelConfig } from './opencode';
 import { buildPrompt } from './prompt';
+import { notifyLimitReached } from './limits';
 import { parseToolCalls } from './toolCalls';
 import { fetchClaudeUsageLine } from './usage';
 import { ensureApiKey, getStoredApiKey } from './secrets';
@@ -65,8 +66,10 @@ export class ClaudeCodeProvider implements vscode.LanguageModelChatProvider<Clau
 		if (!apiKey) {
 			throw new Error('OpenCode Go API key is required. Run "Claude Code: Set OpenCode Go API Key" and try again.');
 		}
-		const prompt = buildPrompt(messages, options.tools);
+		const built = buildPrompt(messages, options.tools);
+		const prompt = built.prompt;
 		this.output.appendLine(`[request] model=${model.id} tools=${options.tools?.length ?? 0} promptChars=${prompt.length}`);
+		void notifyLimitReached(built, this.output);
 		let text: string;
 		try {
 			text = await generateText(prompt, { id: model.opencodeId, providerID: model.providerID }, apiKey);

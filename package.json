@@ -127,15 +127,15 @@
         },
         "claudeCodeCopilot.maxHistoryChars": {
           "type": "number",
-          "default": 30000,
+          "default": 12000,
           "minimum": 4000,
-          "description": "Max characters of conversation history sent per request (oldest turns dropped first). Lower = less token burn, but model forgets older context sooner."
+          "description": "Max characters of conversation history sent per request (oldest turns dropped first). Default is intentionally small to save your 5-hour Claude quota; raise it for long tasks (burns quota faster). You will be warned when the limit trims history."
         },
         "claudeCodeCopilot.maxToolResultChars": {
           "type": "number",
-          "default": 2000,
+          "default": 1500,
           "minimum": 500,
-          "description": "Max characters per tool result kept in the prompt (long outputs truncated)."
+          "description": "Max characters per tool result kept in the prompt (long outputs truncated). Default is intentionally small to save quota; raise it when the model needs full outputs."
         }
       }
     }

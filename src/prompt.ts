@@ -31,13 +31,18 @@ export interface ToolCallLike {
 	arguments: unknown;
 }
 
-function historyLimits(): { history: number; toolResult: number } {
+export interface HistoryLimits {
+	history: number;
+	toolResult: number;
+}
+
+export function historyLimits(): HistoryLimits {
 	const cfg = vscode.workspace.getConfiguration('claudeCodeCopilot');
-	const history = cfg.get<number>('maxHistoryChars', 30_000);
-	const toolResult = cfg.get<number>('maxToolResultChars', 2_000);
+	const history = cfg.get<number>('maxHistoryChars', 12_000);
+	const toolResult = cfg.get<number>('maxToolResultChars', 1_500);
 	return {
-		history: Number.isFinite(history) && history > 0 ? history : 30_000,
-		toolResult: Number.isFinite(toolResult) && toolResult > 0 ? toolResult : 2_000,
+		history: Number.isFinite(history) && history > 0 ? history : 12_000,
+		toolResult: Number.isFinite(toolResult) && toolResult > 0 ? toolResult : 1_500,
 	};
 }
 
@@ -45,12 +50,24 @@ function truncateText(text: string, limit: number): string {
 	return text.length <= limit ? text : `${text.slice(0, limit)}\n[...truncated ${text.length - limit} chars]`;
 }
 
+export interface BuildPromptResult {
+	prompt: string;
+	/** True when oldest turns were dropped to fit the history budget. */
+	historyTrimmed: boolean;
+	/** True when at least one tool result was truncated. */
+	toolResultTruncated: boolean;
+	/** Characters of history that were dropped (0 when not trimmed). */
+	droppedChars: number;
+	historyLimit: number;
+	toolResultLimit: number;
+}
+
 export function buildPrompt(
 	messages: readonly vscode.LanguageModelChatRequestMessage[],
 	tools: readonly vscode.LanguageModelChatTool[] | undefined
-): string {
+): BuildPromptResult {
+	const limits = historyLimits();
 	const rest = [...messages];
-	// Drop oldest turns until within budget (keep at least the last 4 messages).
 	const sizeOf = (ms: readonly vscode.LanguageModelChatRequestMessage[]): number =>
 		ms.reduce((sum: number, m) => {
 			let inner = 0;
@@ -61,9 +78,16 @@ export function buildPrompt(
 			}
 			return sum + inner;
 		}, 0);
-	while (rest.length > 4 && sizeOf(rest) > historyLimits().history) {
-		rest.shift();
+	const originalSize = sizeOf(rest);
+	let droppedChars = 0;
+	while (rest.length > 4 && sizeOf(rest) > limits.history) {
+		const removed = rest.shift();
+		if (removed) {
+			droppedChars += sizeOf([removed]);
+		}
 	}
+	const historyTrimmed = droppedChars > 0;
+	let toolResultTruncated = false;
 	const lines: string[] = [];
 	for (const m of rest) {
 		const role = m.role === vscode.LanguageModelChatMessageRole.Assistant ? 'Assistant' : 'User';
@@ -79,7 +103,10 @@ export function buildPrompt(
 				const inner = part.content
 					.map((c) => (c instanceof vscode.LanguageModelTextPart ? c.value : JSON.stringify(c)))
 					.join('\n');
-				toolResults.push(`Tool result (${part.callId}): ${truncateText(inner, historyLimits().toolResult)}`);
+				if (inner.length > limits.toolResult) {
+					toolResultTruncated = true;
+				}
+				toolResults.push(`Tool result (${part.callId}): ${truncateText(inner, limits.toolResult)}`);
 			} else if (typeof part === 'string') {
 				textParts.push(part);
 			} else if (part && typeof part === 'object') {
@@ -106,5 +133,12 @@ export function buildPrompt(
 		}));
 		prompt += `\n\nAvailable tools:\n${JSON.stringify(toolDefs)}\n${TOOL_INSTRUCTION}`;
 	}
-	return prompt;
+	return {
+		prompt,
+		historyTrimmed,
+		toolResultTruncated,
+		droppedChars,
+		historyLimit: limits.history,
+		toolResultLimit: limits.toolResult,
+	};
 }
