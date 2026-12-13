@@ -1,0 +1,136 @@
+{
+  "name": "claude-code-copilot",
+  "displayName": "Claude Code for Copilot Chat",
+  "description": "Use your Claude Code (claude-agent via OpenCode) models inside VS Code Copilot Chat, with 5h/7d usage footer.",
+  "version": "0.1.0",
+  "publisher": "siilak",
+  "engines": {
+    "vscode": "^1.125.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onLanguageModelChatProvider:claudecode"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository"
+  },
+  "contributes": {
+    "languageModelChatProviders": [
+      {
+        "vendor": "claudecode",
+        "displayName": "Claude Code",
+        "configuration": {
+          "type": "object",
+          "properties": {
+            "opencodePath": {
+              "type": "string",
+              "title": "OpenCode binary path",
+              "description": "Optional absolute path to the opencode binary. Leave empty to use 'opencode' from PATH.",
+              "default": ""
+            },
+            "showUsageFooter": {
+              "type": "boolean",
+              "title": "Show Claude usage footer",
+              "description": "Append 5h/7d Claude usage to text replies.",
+              "default": true
+            },
+            "apiKey": {
+              "type": "string",
+              "title": "OpenCode Go API Key",
+              "description": "OpenCode Go API key (oc_sk_\u2026). Stored in VS Code Secret Storage.",
+              "secret": true
+            }
+          },
+          "required": [
+            "apiKey"
+          ]
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "claudeCodeCopilot.showUsage",
+        "title": "Claude Code: Show Usage"
+      },
+      {
+        "command": "claudeCodeCopilot.refreshModels",
+        "title": "Claude Code: Refresh Models"
+      },
+      {
+        "command": "claudeCodeCopilot.setApiKey",
+        "title": "Claude Code: Set OpenCode Go API Key"
+      },
+      {
+        "command": "claudeCodeCopilot.clearApiKey",
+        "title": "Claude Code: Clear OpenCode Go API Key"
+      }
+    ],
+    "configuration": {
+      "title": "Claude Code for Copilot Chat",
+      "properties": {
+        "claudeCodeCopilot.opencodePath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to the opencode binary. Leave empty to use 'opencode' from PATH."
+        },
+        "claudeCodeCopilot.showUsageFooter": {
+          "type": "boolean",
+          "default": true,
+          "description": "Append 5h/7d Claude usage to text replies."
+        },
+        "claudeCodeCopilot.models": {
+          "type": "array",
+          "default": [
+            {
+              "id": "sonnet",
+              "name": "Claude Sonnet 5 (Claude Code)",
+              "providerID": "claude-agent"
+            },
+            {
+              "id": "haiku",
+              "name": "Claude Haiku 5.5 (Claude Code)",
+              "providerID": "claude-agent"
+            },
+            {
+              "id": "opus",
+              "name": "Claude Opus 5 (Claude Code)",
+              "providerID": "claude-agent"
+            }
+          ],
+          "description": "Models to expose. Each entry needs id (opencode model id), name (picker label), providerID (default claude-agent).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "providerID": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.125.0",
+    "typescript": "^5.0.0"
+  }
+}
