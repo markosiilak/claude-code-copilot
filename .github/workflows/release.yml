@@ -28,9 +28,27 @@ jobs:
       - name: Package VSIX
         run: npx --yes @vscode/vsce package
 
+      - name: Extract changelog section for this version
+        id: changelog
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # Extract the section for this version from CHANGELOG.md (## [x.y.z] ... until next ## [)
+          awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" {found=1; next}
+            found && /^## \[/ {exit}
+            found {print}
+          ' CHANGELOG.md > /tmp/release-notes.md
+          if [ ! -s /tmp/release-notes.md ]; then
+            echo "No CHANGELOG section for $VERSION — falling back to generated notes." >&2
+            echo "## What's Changed" > /tmp/release-notes.md
+          fi
+          cat /tmp/release-notes.md
+
       - name: Create GitHub Release with VSIX
         uses: softprops/action-gh-release@v2
         with:
           files: "*.vsix"
-          generate_release_notes: true
+          body_path: /tmp/release-notes.md
           fail_on_unmatched_files: true
