@@ -62,6 +62,33 @@ export interface BuildPromptResult {
 	toolResultLimit: number;
 }
 
+
+function compactDescription(desc: string): string {
+	const firstLine = desc.split('\n')[0].trim();
+	return firstLine.length > 200 ? `${firstLine.slice(0, 200)}…` : firstLine;
+}
+
+function compactSchema(schema: unknown): unknown {
+	if (typeof schema === 'string') {
+		return schema.length > 200 ? `${schema.slice(0, 200)}…` : schema;
+	}
+	if (Array.isArray(schema)) {
+		return schema.slice(0, 20).map(compactSchema);
+	}
+	if (schema && typeof schema === 'object') {
+		const out: Record<string, unknown> = {};
+		for (const [k, v] of Object.entries(schema as Record<string, unknown>)) {
+			if (k === 'description' && typeof v === 'string') {
+				out[k] = compactDescription(v);
+			} else {
+				out[k] = compactSchema(v);
+			}
+		}
+		return out;
+	}
+	return schema;
+}
+
 export function buildPrompt(
 	messages: readonly vscode.LanguageModelChatRequestMessage[],
 	tools: readonly vscode.LanguageModelChatTool[] | undefined
@@ -129,7 +156,11 @@ export function buildPrompt(
 	if (tools && tools.length) {
 		const toolDefs = tools.map((t) => ({
 			type: 'function',
-			function: { name: t.name, description: t.description, parameters: t.inputSchema ?? {} },
+			function: {
+				name: t.name,
+				description: compactDescription(t.description),
+				parameters: compactSchema(t.inputSchema ?? {}),
+			},
 		}));
 		prompt += `\n\nAvailable tools:\n${JSON.stringify(toolDefs)}\n${TOOL_INSTRUCTION}`;
 	}
