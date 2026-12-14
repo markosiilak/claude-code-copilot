@@ -28,6 +28,7 @@
 | 🛠️ **Full tool calling** | Agent mode works: file edits, shell commands, questions — with salvage for truncated replies |
 | 📊 **Usage footer** | Every text reply ends with your remaining 5-hour and 7-day quota, in local time |
 | 🚫 **No proxy needed** | No Python sidecar, no `chatLanguageModels.json` hacking — just the extension |
+| 💸 **Quota saver** | Small context defaults with a warning + one-click increase when limits trim history |
 
 ```
 You ask in Copilot Chat
@@ -88,6 +89,8 @@ Open Copilot Chat → model picker → choose **Claude Sonnet 5 (Claude Code)**
 | `claudeCodeCopilot.models` | Sonnet / Haiku / Opus | Models shown in the picker (`id`, `name`, `providerID`) |
 | `claudeCodeCopilot.opencodePath` | *(auto-detect)* | Absolute path to the `opencode` binary |
 | `claudeCodeCopilot.showUsageFooter` | `true` | Append the 5h/7d usage line to text replies |
+| `claudeCodeCopilot.maxHistoryChars` | `12000` | Max history sent per request (oldest turns dropped). Small by default to save quota — raise for long tasks |
+| `claudeCodeCopilot.maxToolResultChars` | `1500` | Max chars kept per tool result (long outputs truncated) |
 
 Example — add a specific Sonnet build:
 
@@ -96,6 +99,24 @@ Example — add a specific Sonnet build:
   { "id": "claude-sonnet-5", "name": "Sonnet 5", "providerID": "claude-agent" }
 ]
 ```
+
+## 💸 Saving your 5-hour quota
+
+Every chat turn resends the full history plus all tool definitions, so long
+sessions burn quota fast. To keep you in control:
+
+- **Small defaults** — history is capped at 12,000 chars and tool results at
+  1,500 chars, which is enough for focused coding tasks.
+- **Warning when the limit bites** — if oldest turns are dropped or a tool
+  result is truncated, VS Code shows a warning explaining the trade-off:
+  raising the limit keeps more context (better long-task answers) but each
+  turn costs more quota; keeping it small saves quota but the model forgets
+  older turns sooner.
+- **One-click increase** — the warning offers **Increase limits** (doubles
+  both caps, up to 120k / 8k) or **Open settings** to tune them yourself.
+
+Tip: start a fresh chat for each major task — a short history is the cheapest
+context of all.
 
 ## ⌨️ Commands
 
