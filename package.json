@@ -129,13 +129,13 @@
           "type": "number",
           "default": 12000,
           "minimum": 4000,
-          "description": "Max characters of conversation history sent per request (oldest turns dropped first). Default is intentionally small to save your 5-hour Claude quota; raise it for long tasks (burns quota faster). You will be warned when the limit trims history."
+          "description": "Max history chars per request (oldest dropped). Real Claude Pro limit is 100% per 5h window (no fixed token cap published); measured burn is ~0.5-1% per agent turn with defaults. Lower = saves quota, model forgets sooner. Raise for long tasks at quota cost."
         },
         "claudeCodeCopilot.maxToolResultChars": {
           "type": "number",
           "default": 1500,
           "minimum": 500,
-          "description": "Max characters per tool result kept in the prompt (long outputs truncated). Default is intentionally small to save quota; raise it when the model needs full outputs."
+          "description": "Max chars per tool result. Real Claude Pro limit is 100% per 5h window; long tool outputs are a major burn source. Lower = saves quota."
         }
       }
     }

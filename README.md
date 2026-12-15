@@ -118,6 +118,14 @@ sessions burn quota fast. To keep you in control:
 Tip: start a fresh chat for each major task — a short history is the cheapest
 context of all.
 
+**Real limits (Claude Pro, measured):** Anthropic meters usage as a percentage
+per window — there is no fixed token cap. The binding limits are **100% per
+5 hours** and **100% per 7 days** (weekly is usually the tighter one; Claude
+Code is ~97% of weekly use). With the defaults above, one agent turn costs
+roughly **0.5–1% of the 5-hour window**; without trimming/compaction it was
+~1%+ per turn and a long session could exhaust the window. Watch the usage
+footer in every reply (`5h: … · 7d: …`) to stay ahead of the cap.
+
 ## ⌨️ Commands
 
 | Command | What it does |
